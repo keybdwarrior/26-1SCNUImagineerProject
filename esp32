@@ -1,0 +1,47 @@
+#include <WiFi.h>
+#include <esp_now.h>
+
+const int ledPin = 4;
+
+typedef struct {
+  bool buttonState;
+} Message;
+
+Message msg;
+
+void onDataRecv(const esp_now_recv_info_t *info,
+                const uint8_t *incomingData,
+                int len) {
+
+  memcpy(&msg, incomingData, sizeof(msg));
+
+  if (msg.buttonState == true) {
+    digitalWrite(ledPin, HIGH);
+  } else {
+    digitalWrite(ledPin, LOW);
+  }
+
+  Serial.print("받은 값: ");
+  Serial.println(msg.buttonState);
+}
+
+void setup() {
+
+  Serial.begin(115200);
+
+  pinMode(ledPin, OUTPUT);
+
+  WiFi.mode(WIFI_STA);
+
+  if (esp_now_init() != ESP_OK) {
+    Serial.println("ESP-NOW 초기화 실패");
+    return;
+  }
+
+  esp_now_register_recv_cb(onDataRecv);
+
+  Serial.println("수신기 준비 완료");
+}
+
+void loop() {
+}
